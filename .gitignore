@@ -1,0 +1,14 @@
+# Compiled binary
+sniffer
+*.o
+*.exe
+
+# Generated data (too large for GitHub)
+packet_log.csv
+
+# Generated plot (can be regenerated)
+throughput.png
+
+# OS files
+.DS_Store
+Thumbs.db
