@@ -9,6 +9,7 @@
 #include <netinet/ip.h>
 //#include <netinet/tcp.h>
 #include <time.h>
+#include <sys/time.h>
 
 #include "metrics.h"
 
@@ -28,7 +29,7 @@ int main(void)
     }
 
     FILE *log = fopen("packet_log.csv","w");
-    fprintf(log,"timestamp,src_ip,dst_ip,packet_size\n");
+    fprintf(log,"timestamp,src_ip,dst_ip,packet_size,delay_ms\n");
 
     printf("Packet capture started...\n");
     
@@ -54,17 +55,24 @@ int main(void)
         
         time_t now = time(NULL);
 
+        // Latency: high-resolution timestamp for inter-packet delay
+        struct timeval tv_now;
+        gettimeofday(&tv_now, NULL);
+        update_latency(&tv_now);
+
         update_bytes(size);
 
         double throughput = compute_throughput(start_time,now);
+        double delay = get_last_latency();
 
-        printf("SRC: %s | DST: %s | SIZE: %d | THROUGHPUT: %.2f B/s\n",
+        printf("SRC: %s | DST: %s | SIZE: %d | THROUGHPUT: %.2f B/s | DELAY: %.3f ms\n",
                inet_ntoa(src),
                inet_ntoa(dst),
                size,
-               throughput);
+               throughput,
+               delay);
 
-        fprintf(log, "%ld,%s,%s,%d\n",now,inet_ntoa(src),inet_ntoa(dst),size);
+        fprintf(log, "%ld,%s,%s,%d,%.3f\n",now,inet_ntoa(src),inet_ntoa(dst),size,delay);
 
         fflush(log);
     }
